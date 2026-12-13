@@ -1,0 +1,34 @@
+--- a/sdk/src/components/brixelizer/ffx_brixelizer_raw.cpp
++++ b/sdk/src/components/brixelizer/ffx_brixelizer_raw.cpp
+@@ -2056,7 +2056,10 @@
+         FFX_ASSERT(desc->indexBuffer < (1 << 16));
+         FFX_ASSERT(desc->vertexBuffer < (1 << 16));
+         instanceInfo->pack0 = ((desc->indexBuffer & 0xffffu) << 0) | ((desc->vertexBuffer & 0xffffu) << 16);
+-        instanceInfo->pack1 = ((desc->vertexStride & 0x3fu) << 26u) | ((instanceFlags & 0x3ffu) << 16u);
++        // Model Mania patch: the 6-bit field holds the stride in dwords, not bytes, so strides up to 252 bytes fit
++        // (a 64-byte stride wrapped to 0 and the mesh voxelized to nothing). The GPU side multiplies by 4.
++        FFX_ASSERT(desc->vertexStride % 4u == 0 && desc->vertexStride / 4u <= 0x3fu);
++        instanceInfo->pack1 = (((desc->vertexStride / 4u) & 0x3fu) << 26u) | ((instanceFlags & 0x3ffu) << 16u);
+ 
+         instanceInfo->index = instanceID;
+ 
+--- a/sdk/include/FidelityFX/gpu/brixelizer/ffx_brixelizer_host_gpu_shared_private.h
++++ b/sdk/include/FidelityFX/gpu/brixelizer/ffx_brixelizer_host_gpu_shared_private.h
+@@ -101,7 +101,7 @@
+     FfxUInt32    pack0;   // | 16: vertex buffer id |  16: index buffer id |
+ 
+     FfxFloat32x3 aabbMax; // voxel aligned
+-    FfxUInt32    pack1;   // ! 6: vertex stride | 10: flags | | |
++    FfxUInt32    pack1;   // ! 6: vertex stride in dwords (Model Mania patch) | 10: flags | | |
+ 
+     FfxUInt32    indexBufferOffset;
+     FfxUInt32    vertexBufferOffset;
+@@ -122,7 +122,7 @@
+     info.indexBufferOffset  = instance_info.indexBufferOffset;
+     info.vertexBufferID     = (instance_info.pack0 >> 16) & FfxUInt32(0xffff);
+     info.vertexBufferOffset = instance_info.vertexBufferOffset;
+-    info.vertexStride       = (instance_info.pack1 >> 26) & 0x3f;
++    info.vertexStride       = ((instance_info.pack1 >> 26) & 0x3f) * 4; // Model Mania patch: stored in dwords
+     return info;
+ }
+ #endif

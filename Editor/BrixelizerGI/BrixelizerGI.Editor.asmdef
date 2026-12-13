@@ -1,0 +1,21 @@
+{
+    "name": "BrixelizerGI.Editor",
+    "rootNamespace": "BrixelizerGI.Editor",
+    "references": [
+        "BrixelizerGI.Runtime",
+        "FidelityFX.Runtime",
+        "FidelityFX.Editor",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

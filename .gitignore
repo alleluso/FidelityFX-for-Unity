@@ -1,0 +1,8 @@
+# Native plugin build output (Native~/build.bat); the built DLL is copied to Runtime/Plugins/x86_64
+Native~/build/
+Native~/bin/
+Native~/build.log
+
+# Media for the GitHub page, hosted elsewhere
+Documentation~/videos/
+Documentation~/videos.meta

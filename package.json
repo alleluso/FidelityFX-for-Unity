@@ -1,0 +1,18 @@
+{
+  "name": "com.alleluso.fidelityfx-unity",
+  "version": "0.1.0",
+  "displayName": "FidelityFX for Unity",
+  "description": "AMD FidelityFX effects for URP through a native Direct3D 12 plugin.\n\nBrixelizer GI: real-time diffuse and specular global illumination traced against sparse distance fields, with no baking.\nSSSR: stochastic screen-space reflections with AMD's denoiser, falling back to an environment cubemap or to URP's reflection probes.\n\nWindows x64, Direct3D 12, Deferred or Deferred+ rendering path.\n\nIndependent project, not affiliated with or endorsed by AMD.",
+  "unity": "6000.3",
+  "license": "MIT",
+  "documentationUrl": "https://github.com/alleluso/FidelityFX-for-Unity#readme",
+  "changelogUrl": "https://github.com/alleluso/FidelityFX-for-Unity/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/alleluso/FidelityFX-for-Unity/blob/main/LICENSE.md",
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "17.3.0"
+  },
+  "keywords": ["FidelityFX", "AMD", "Brixelizer", "global illumination", "SSSR", "screen space reflections", "URP", "Direct3D 12"],
+  "author": {
+    "name": "Alessandro Lusetti"
+  }
+}

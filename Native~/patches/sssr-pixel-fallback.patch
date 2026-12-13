@@ -1,0 +1,70 @@
+--- a/sdk/include/FidelityFX/gpu/sssr/ffx_sssr_callbacks_hlsl.h
++++ b/sdk/include/FidelityFX/gpu/sssr/ffx_sssr_callbacks_hlsl.h
+@@ -380,6 +380,21 @@
+ }
+ #endif // #if defined(SSSR_BIND_SRV_INPUT_ENVIRONMENT_MAP)
+ 
++// FidelityFX for Unity patch: a per-pixel fallback for misses and rough surfaces, in place of the environment map, when
++// iblFactor is negative. It comes in the BRDF texture's slot (otherwise unused by SSSR's shaders) and holds, for each
++// pixel, the radiance the app's own reflections give it (Unity's blended, box-projected reflection probes).
++#if defined(SSSR_BIND_SRV_INPUT_BRDF_TEXTURE)
++FfxBoolean FFX_SSSR_UsePixelFallback()
++{
++    return IBLFactor() < 0.0f;
++}
++
++FfxFloat32x3 FFX_SSSR_LoadPixelFallback(FfxUInt32x2 pixel)
++{
++    return r_input_brdf_texture.Load(FfxInt32x3(pixel, 0)).xyz;
++}
++#endif // #if defined(SSSR_BIND_SRV_INPUT_BRDF_TEXTURE)
++
+ #if defined (SSSR_BIND_UAV_RAY_COUNTER)
+ void IncrementRayCounter(FfxUInt32 value, FFX_PARAMETER_OUT FfxUInt32 original_value)
+ {
+--- a/sdk/include/FidelityFX/gpu/sssr/ffx_sssr_classify_tiles.h
++++ b/sdk/include/FidelityFX/gpu/sssr/ffx_sssr_classify_tiles.h
+@@ -105,6 +105,10 @@
+         FfxFloat32x3 world_space_reflected_direction = FFX_MATRIX_MULTIPLY(InvView(), FfxFloat32x4(view_space_reflected_direction, 0)).xyz;
+ 
+         intersection_output.xyz = FFX_SSSR_SampleEnvironmentMap(world_space_reflected_direction, sqrt(roughness));
++#if defined(SSSR_BIND_SRV_INPUT_BRDF_TEXTURE) // FidelityFX for Unity patch: per-pixel fallback
++        if (FFX_SSSR_UsePixelFallback())
++            intersection_output.xyz = FFX_SSSR_LoadPixelFallback(dispatch_thread_id);
++#endif
+     }
+ 
+     FFX_SSSR_StoreRadiance(dispatch_thread_id, intersection_output);
+--- a/sdk/include/FidelityFX/gpu/sssr/ffx_sssr_intersect.h
++++ b/sdk/include/FidelityFX/gpu/sssr/ffx_sssr_intersect.h
+@@ -319,6 +319,10 @@
+     // Sample environment map.
+     FfxFloat32x3 world_space_reflected_direction = FFX_MATRIX_MULTIPLY(InvView(), FfxFloat32x4(view_space_reflected_direction, 0)).xyz;
+     FfxFloat32x3 environment_lookup = FFX_SSSR_SampleEnvironmentMap(world_space_reflected_direction, 0.0f);
++#if defined(SSSR_BIND_SRV_INPUT_BRDF_TEXTURE) // FidelityFX for Unity patch: per-pixel fallback
++    if (FFX_SSSR_UsePixelFallback())
++        environment_lookup = FFX_SSSR_LoadPixelFallback(coords);
++#endif
+     reflection_radiance = ffxLerp(environment_lookup, reflection_radiance, confidence);
+ 
+     FfxFloat32x4 new_sample = FfxFloat32x4(reflection_radiance, world_ray_length);
+--- a/sdk/src/backends/dx12/shaders/sssr/ffx_sssr_classify_tiles_pass.hlsl
++++ b/sdk/src/backends/dx12/shaders/sssr/ffx_sssr_classify_tiles_pass.hlsl
+@@ -27,6 +27,7 @@
+ #define SSSR_BIND_SRV_INPUT_ENVIRONMENT_MAP         2
+ #define SSSR_BIND_SRV_DEPTH_HIERARCHY               3
+ #define SSSR_BIND_SRV_VARIANCE                      4
++#define SSSR_BIND_SRV_INPUT_BRDF_TEXTURE            5 // FidelityFX for Unity patch: per-pixel fallback
+ 
+ #define SSSR_BIND_UAV_RADIANCE                        0
+ #define SSSR_BIND_UAV_RAY_LIST                        1
+--- a/sdk/src/backends/dx12/shaders/sssr/ffx_sssr_intersect_pass.hlsl
++++ b/sdk/src/backends/dx12/shaders/sssr/ffx_sssr_intersect_pass.hlsl
+@@ -28,6 +28,7 @@
+ #define SSSR_BIND_SRV_DEPTH_HIERARCHY          3
+ #define SSSR_BIND_SRV_EXTRACTED_ROUGHNESS      4
+ #define SSSR_BIND_SRV_BLUE_NOISE_TEXTURE       5
++#define SSSR_BIND_SRV_INPUT_BRDF_TEXTURE       6 // FidelityFX for Unity patch: per-pixel fallback
+ 
+ #define SSSR_BIND_UAV_RADIANCE    0
+ #define SSSR_BIND_UAV_RAY_LIST    1
