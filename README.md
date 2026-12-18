@@ -12,7 +12,11 @@ AMD FidelityFX effects for Unity's Universal Render Pipeline. A native Direct3D 
 
 Real-time diffuse and specular global illumination, built on [AMD FidelityFX Brixelizer and Brixelizer GI](https://gpuopen.com/fidelityfx-brixelizer/). Brixelizer voxelizes the scene into sparse signed distance fields; Brixelizer GI traces screen probes against them and accumulates lighting in a world-space radiance cache.
 
-[![Brixelizer GI in Classic Sponza (video)](https://img.youtube.com/vi/HYakxC1qdRI/maxresdefault.jpg)](https://www.youtube.com/watch?v=HYakxC1qdRI)
+![Classic Sponza's floor with Brixelizer GI on (left) and off (right)](Documentation~/images/brizelizer-comp-1.jpg)
+
+![Classic Sponza's floor with Brixelizer GI on (bottom) and off (top)](Documentation~/images/brizelizer-comp-2.jpg)
+
+[![Watch Brixelizer GI in Classic Sponza on YouTube](https://img.shields.io/badge/Watch-Brixelizer_GI_Comparison_--_Unity_6-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=wTm6bssKMYo)
 
 - **No baking.** Indirect lighting follows changes to lights, materials and geometry as they happen.
 - **Multiple bounces.** The radiance cache is fed with the previous frame's lit image.
